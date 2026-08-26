@@ -1,0 +1,52 @@
+services:
+  # 1. PostgreSQL Database Service
+  db:
+    image: postgres:16-alpine
+    container_name: flyrank_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: flyrank_widget_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d flyrank_widget_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. FastAPI Application Service
+  app:
+    build: .
+    container_name: flyrank_platform_app
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/flyrank_widget_db
+      - ENVIRONMENT=production
+      - JWT_SECRET_KEY=secure_docker_production_jwt_secret_98765
+      - RATE_LIMIT_PER_MINUTE=60
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. Customer Website Service (Second Origin Test Page)
+  customer_site:
+    image: python:3.11-slim
+    container_name: flyrank_customer_site
+    restart: always
+    working_dir: /app
+    volumes:
+      - ./customer_site:/app/customer_site
+    command: python -m http.server 8001 --directory customer_site
+    ports:
+      - "8001:8001"
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:

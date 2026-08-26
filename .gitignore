@@ -1,0 +1,38 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment Configuration Files
+.env
+
+# Python Cache & Compiled Files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+platform.db
+test_platform.db
+
+# Pytest & Coverage Caches
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+
+# IDE & Editor Directories
+.vscode/
+.idea/
+.gemini/
+*.swp
+*.swo
+
+# OS System Files
+.DS_Store
+Thumbs.db
